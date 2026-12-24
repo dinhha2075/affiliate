@@ -1,9 +1,12 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' http://127.0.0.1:18764; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Freedom SH · Affiliate</title>
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://api.github.com/repos/dinhha2075/affiliate-sync https://api.github.com/repos/dinhha2075/affiliate-sync/contents/state.json http://127.0.0.1:18764; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Freedom SH · Affiliate</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7f9;color:#152e42;font:15px/1.55 system-ui,sans-serif}main{max-width:1020px;margin:auto;padding:24px}header,nav,.row,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}strong{font-size:19px;letter-spacing:-.5px}b.logo{display:inline-block;padding:6px 10px;background:#006859;color:white;border-radius:12px;margin-right:9px}button,input{border:1px solid #d5dfe6;border-radius:11px;background:white;font:inherit;padding:10px 14px;color:inherit;max-width:100%}button{cursor:pointer}button.active,button:hover{background:#006859;color:white}button:disabled{opacity:.5}form,article{background:white;border:1px solid #dee6eb;border-radius:18px;padding:20px}form{max-width:410px;margin:10vh auto;padding:30px;box-shadow:0 16px 60px #1839490e}form input,form button{width:100%;margin:6px 0 15px}p,small,footer{color:#536b7b}h1{font-size:26px;margin:18px 0 6px;letter-spacing:-.8px}nav{justify-content:flex-start;margin:16px 0}#search{width:100%}article{margin:10px 0;overflow-wrap:anywhere}summary{cursor:pointer}summary::marker{color:#006859}a{color:#006859;margin-right:18px}span{font-weight:600;color:#94500d}.BLOCK{color:#ac2539}.REVIEW{color:#006859}footer{margin:22px 0}#error{color:#ab2039} @media(max-width:600px){main{padding:14px}article,form{padding:16px}button{font-size:14px;padding:9px}strong{font-size:17px}}
 textarea,select{display:block;width:100%;padding:10px;font:inherit;border:1px solid #b8cbd5;border-radius:10px;margin:10px 0}textarea{min-height:90px}#syncStatus{display:inline-block;margin:10px}details{margin-top:10px}#board article{margin-top:12px}</style><main><header><strong><b class="logo">FS</b>Freedom SH</strong><button id="lock" hidden>Khóa lại</button></header>
 <form id="gate"><small>AFFILIATE</small><h1>Mở bảng kiểm định</h1><p>Dành cho thành viên được cấp quyền.</p><label>Email<input id="mail" type="email" autocomplete="username" required></label><label>Mật khẩu<input id="pw" type="password" autocomplete="current-password" required></label><button class="active" id="enter">Đăng nhập</button><div role="alert" id="error"></div></form>
-<section hidden id="panel"><h1>Kiểm định dự án</h1><p id="day"></p><button id="viewTasks">Công việc</button><small id="syncStatus">Đang kết nối</small><div id="board" hidden></div><div id="projects"><input id="search" placeholder="Tìm tên miền, mã dự án hoặc mạng affiliate" aria-label="Tìm dự án"><nav id="filters"></nav><div id="list"></div><footer><button id="prev">← Trước</button><small id="page"></small><button id="next">Sau →</button></footer></div></section></main>
+<section hidden id="panel"><h1>Kiểm định dự án</h1><p id="day"></p><button id="viewTasks">Công việc</button> <button id="cloudBtn">Thiết bị khác</button><section id="cloudBox" hidden><div><strong>Đồng bộ qua GitHub</strong>
+<p>Dùng fine-grained token chỉ cho dinhha2075/affiliate-sync với Contents đọc và ghi. Mã chỉ dùng trong phiên này. Không dùng token quản trị.</p>
+<a href="https://github.com/settings/personal-access-tokens/new?name=Freedom-SH-Sync&amp;target_name=dinhha2075&amp;contents=write" rel="noopener noreferrer" target="_blank">Tạo token giới hạn ↗</a>
+<p><input id="cloudPat" aria-label="Fine-grained token" type="password" autocomplete="off" placeholder="github_pat_…"> <button id="cloudStart">Kết nối</button></p><small id="cloudMsg" role="status"></small></div></section><small id="syncStatus">Đang kết nối</small><div id="board" hidden></div><div id="projects"><input id="search" placeholder="Tìm tên miền, mã dự án hoặc mạng affiliate" aria-label="Tìm dự án"><nav id="filters"></nav><div id="list"></div><footer><button id="prev">← Trước</button><small id="page"></small><button id="next">Sau →</button></footer></div></section></main>
 <script>
 const el=id=>document.getElementById(id),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),utf=new TextEncoder(),sub=crypto.subtle;
 const labels={recent:'Đã tra cứu',WAIT:'Chờ xác minh',BLOCK:'Chặn chạy mới',REVIEW:'Trình duyệt',all:'Tất cả'};
@@ -52,7 +55,51 @@ async function freedomExchange(cfg,online){
  if(online){status.style.cursor='pointer';status.title='Bấm để kết nối lại với Freedom SH trên máy này'}
  if(!online){status.style.cssText='position:fixed;right:12px;bottom:9px;z-index:990;font:12px system-ui;border:1px solid #d4e6df;padding:5px 10px;background:white;color:#065849;border-radius:18px;cursor:pointer';status.onclick=()=>run(true)}
  const show=s=>status.textContent=s, fields=['status','title','note','date','prio','tag','recurring'];
+ let pat='';
+ const repo='https://api.github.com/repos/dinhha2075/affiliate-sync';
+ const github=async(token,next)=>{
+  const options={headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'},redirect:'error',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(18000)};
+  async function ask(path,extra={}){
+   let r=await fetch(repo+path,{...options,...extra});
+   if(!r.ok)throw Error([409,422].includes(r.status)?'conflict':'GitHub');
+   return r.json()
+  }
+  const meta=await ask('');
+  if(!meta.private||meta.full_name!=='dinhha2075/affiliate-sync')throw Error('visibility');
+  const path='/contents/state.json';
+  if(next){
+   let iv=crypto.getRandomValues(new Uint8Array(12)),ct=await sub.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(next)));
+   const payload=JSON.stringify([enc(iv),enc(ct)]);
+   if(payload.length>990000)throw Error('size');
+   const result=await ask(path,{method:'PUT',body:JSON.stringify({message:'Sync encrypted revision',sha:rev,content:btoa(payload)})});
+   return [result.content.sha,next]
+  }
+  const f=await ask(path);
+  if(f.encoding!=='base64')throw Error('size');
+  let pair=JSON.parse(atob(f.content));
+  const v=JSON.parse(new TextDecoder().decode(await sub.decrypt({name:'AES-GCM',iv:bin(pair[0])},key,bin(pair[1]))));
+  if(!v||typeof v!=='object'||Array.isArray(v)||Object.entries(v).some(([k,x])=>!(/^[pt]:/.test(k)&&typeof x==='string')))throw Error('schema');
+  return [f.sha,v]
+ };
+ if(online){
+  const btn=id('cloudBtn'),box=id('cloudBox'),input=id('cloudPat'),message=id('cloudMsg');
+  btn.onclick=()=>{if(pat){location.reload();return}box.hidden=!box.hidden};
+  id('cloudStart').onclick=async()=>{
+   if(busy){message.textContent='Chờ kết nối hiện tại kết thúc rồi thử lại.';return}
+   if(document.querySelector('[data-dirty]')){message.textContent='Lưu thay đổi trước khi chuyển kết nối.';return}
+   const tmp=input.value.trim();input.value='';
+   if(!tmp.startsWith('github_pat_')){message.textContent='Chỉ nhận fine-grained token của kho affiliate-sync.';return}
+   busy=true;message.textContent='Đang xác minh kho riêng…';
+   try{
+    await github(tmp);pat=tmp;rev=-1;state=null;box.hidden=true;btn.textContent='Ngắt GitHub';status.title='Cập nhật từ kho riêng';message.textContent=''
+   }catch{message.textContent='Chưa truy cập được kho riêng. Kiểm tra quyền, hạn token và kết nối.'}
+   finally{busy=false}
+   if(pat)await run()
+  }
+ }
+
  async function remote(next){
+  if(pat)return github(pat,next);
   let options={headers:{Authorization:'Bearer '+cfg.auth},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(9500)};
   if(next){
    let iv=crypto.getRandomValues(new Uint8Array(12)),buf=new TextEncoder().encode(JSON.stringify(next));
@@ -99,7 +146,7 @@ async function freedomExchange(cfg,online){
    }catch{msg.textContent=' Chưa lưu. Kiểm tra kết nối rồi thử lại.';save.disabled=false}finally{busy=false}
   }
  }
- function stamp(){show('Đồng bộ · '+new Date().toLocaleTimeString('vi-VN'))}
+ function stamp(){show((pat?'GitHub riêng · ':'Trên máy · ')+new Date().toLocaleTimeString('vi-VN'))}
  if(online){
   window.fsNote=(parent,d)=>{
    const k='p:'+d,area=mk(parent,'textarea','');area.placeholder='Ghi chú dự án';area.value=state?.[k]||'';area.disabled=!state;
@@ -165,10 +212,10 @@ async function freedomExchange(cfg,online){
     }}
     stamp()
    }
-  }catch(e){show(e.message==='conflict'?'Đang đối chiếu lại':e.name==='QuotaExceededError'?'Bộ nhớ đầy · Chưa lưu':online?'Chưa kết nối máy này · Cho phép mạng cục bộ rồi nhấn lại':'Chưa kết nối dịch vụ đồng bộ')}
+  }catch(e){show(e.message==='conflict'?'Đang đối chiếu lại':e.name==='QuotaExceededError'?'Bộ nhớ đầy · Chưa lưu':pat?'Chưa kết nối được GitHub · Thử lại':online?'Chọn Thiết bị khác hoặc cho phép mạng cục bộ':'Chưa kết nối dịch vụ đồng bộ')}
   finally{busy=false}
  }
- if(online)status.onclick=()=>run();await run();setInterval(()=>{if(!online||state)run()},15000);window.addEventListener('online',()=>run())
+ if(online)status.onclick=()=>run();await run();setInterval(()=>{if(!online||state||pat)run()},online?30000:15000);window.addEventListener('online',()=>run())
 }
 
 </script></html>
